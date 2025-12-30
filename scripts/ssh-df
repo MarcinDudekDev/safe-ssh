@@ -1,0 +1,4 @@
+#!/bin/bash
+# SSH df wrapper - check disk space on remote hosts
+# Usage: ssh-df <host-alias>
+ssh "$1" "df -h"

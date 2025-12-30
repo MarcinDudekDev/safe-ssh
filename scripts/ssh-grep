@@ -1,0 +1,4 @@
+#!/bin/bash
+# SSH grep wrapper - search files on remote hosts
+# Usage: ssh-grep <host> <pattern> [path]
+ssh "$1" "grep -r '$2' ${3:-.}"

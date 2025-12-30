@@ -1,0 +1,4 @@
+#!/bin/bash
+# SSH cat wrapper - read file contents on remote hosts
+# Usage: ssh-cat <host-alias> <file-path>
+ssh "$1" "cat $2"

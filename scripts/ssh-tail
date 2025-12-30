@@ -1,0 +1,4 @@
+#!/bin/bash
+# SSH tail wrapper - tail files on remote hosts
+# Usage: ssh-tail <host-alias> <file-path> [lines]
+ssh "$1" "tail -${3:-100} $2"

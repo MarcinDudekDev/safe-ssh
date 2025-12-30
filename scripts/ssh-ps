@@ -1,0 +1,8 @@
+#!/bin/bash
+# SSH ps wrapper - list processes on remote hosts
+# Usage: ssh-ps <host-alias> [grep-pattern]
+if [ -n "$2" ]; then
+    ssh "$1" "ps aux | grep $2 | grep -v grep"
+else
+    ssh "$1" "ps aux"
+fi

@@ -1,0 +1,4 @@
+#!/bin/bash
+# SSH systemctl status wrapper - check service status on remote hosts
+# Usage: ssh-status <host-alias> <service-name>
+ssh "$1" "systemctl status $2"

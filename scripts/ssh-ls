@@ -1,0 +1,4 @@
+#!/bin/bash
+# SSH ls wrapper - allows listing directories on remote hosts
+# Usage: ssh-ls <host-alias> [path]
+ssh "$1" "ls ${2:-.}"

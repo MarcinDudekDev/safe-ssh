@@ -1,0 +1,4 @@
+#!/bin/bash
+# SSH docker ps wrapper - list containers on remote hosts
+# Usage: ssh-docker-ps <host-alias>
+ssh "$1" "docker ps -a"
