@@ -1,4 +1,15 @@
 #!/bin/bash
-# SSH ls wrapper - allows listing directories on remote hosts
-# Usage: ssh-ls <host-alias> [path]
-ssh "$1" "ls ${2:-.}"
+# SSH ls wrapper - list directories on remote hosts
+# Usage: ssh-ls <host> [ls-args...] [path]
+# Examples:
+#   ssh-ls anna152                     # ls current dir
+#   ssh-ls anna152 /var/www            # ls /var/www
+#   ssh-ls anna152 -la                 # ls -la current dir
+#   ssh-ls anna152 -la /var/www        # ls -la /var/www
+#   ssh-ls anna152 -lah --color=never  # multiple flags
+
+[[ -z "$1" ]] && { echo "Usage: ssh-ls <host> [ls-args...]"; exit 1; }
+
+host="$1"
+shift
+ssh "$host" "ls ${*:-.}"

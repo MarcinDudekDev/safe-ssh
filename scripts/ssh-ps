@@ -1,8 +1,17 @@
 #!/bin/bash
 # SSH ps wrapper - list processes on remote hosts
-# Usage: ssh-ps <host-alias> [grep-pattern]
-if [ -n "$2" ]; then
-    ssh "$1" "ps aux | grep $2 | grep -v grep"
+# Usage: ssh-ps <host> [pattern] [ps-args...]
+# Examples:
+#   ssh-ps anna152              # ps aux (all processes)
+#   ssh-ps anna152 node         # grep for 'node'
+#   ssh-ps anna152 php-fpm      # grep for 'php-fpm'
+
+[[ -z "$1" ]] && { echo "Usage: ssh-ps <host> [grep-pattern]"; exit 1; }
+
+host="$1"
+shift
+if [[ -n "$1" ]]; then
+    ssh "$host" "ps aux | grep '$1' | grep -v grep"
 else
-    ssh "$1" "ps aux"
+    ssh "$host" "ps aux"
 fi

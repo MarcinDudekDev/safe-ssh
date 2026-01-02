@@ -1,0 +1,18 @@
+#!/bin/bash
+# SSH wp-cli wrapper - run WordPress CLI on remote hosts as www-data
+# Usage: ssh-wp <host> <site-dir> <wp-command...>
+# Examples:
+#   ssh-wp anna152 /var/www/wpmultitool.com plugin list
+#   ssh-wp anna152 /var/www/wpmultitool.com option get siteurl
+#   ssh-wp anna152 /var/www/wpmultitool.com user list --format=table
+#   ssh-wp anna152 /var/www/wpmultitool.com cache flush
+#   ssh-wp anna152 /var/www/wpmultitool.com db query "SELECT * FROM wp_options LIMIT 5"
+
+[[ -z "$3" ]] && { echo "Usage: ssh-wp <host> <site-dir> <wp-command...>"; exit 1; }
+
+host="$1"
+site_dir="$2"
+shift 2
+
+# Run wp-cli as www-data from the specified directory
+ssh "$host" "sudo -u www-data bash -c 'cd \"$site_dir\" && wp $*'"

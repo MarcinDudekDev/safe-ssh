@@ -13,6 +13,7 @@ commands:
   - ssh-ps
   - ssh-docker-ps
   - ssh-grep
+  - ssh-wp
 tools:
   - ~/Tools/ssh-ls
   - ~/Tools/ssh-cat
@@ -22,6 +23,7 @@ tools:
   - ~/Tools/ssh-ps
   - ~/Tools/ssh-docker-ps
   - ~/Tools/ssh-grep
+  - ~/Tools/ssh-wp
 ---
 
 # Safe SSH Wrappers
@@ -49,43 +51,71 @@ Scripts live in skill directory, symlinked to ~/Tools/:
 
 ## Available Commands
 
+All commands support additional flags passed through to the remote command.
+
 | Command | Usage | Description |
 |---------|-------|-------------|
-| `ssh-ls` | `ssh-ls <host> [path]` | List directory contents |
-| `ssh-cat` | `ssh-cat <host> <file>` | Read file contents |
-| `ssh-tail` | `ssh-tail <host> <file> [lines]` | Tail file (default 100 lines) |
-| `ssh-grep` | `ssh-grep <host> <pattern> [path]` | Search files recursively |
-| `ssh-status` | `ssh-status <host> <service>` | Check systemctl service status |
-| `ssh-df` | `ssh-df <host>` | Check disk space |
+| `ssh-ls` | `ssh-ls <host> [args...]` | List directory contents |
+| `ssh-cat` | `ssh-cat <host> <file> [args...]` | Read file contents |
+| `ssh-tail` | `ssh-tail <host> <file> [args...]` | Tail file (default 100 lines) |
+| `ssh-grep` | `ssh-grep <host> <pattern> [path] [args...]` | Search files recursively |
+| `ssh-status` | `ssh-status <host> <service> [args...]` | Check systemctl service status |
+| `ssh-df` | `ssh-df <host> [args...]` | Check disk space (default -h) |
 | `ssh-ps` | `ssh-ps <host> [pattern]` | List processes (optional grep) |
-| `ssh-docker-ps` | `ssh-docker-ps <host>` | List Docker containers |
+| `ssh-docker-ps` | `ssh-docker-ps <host> [args...]` | List Docker containers (default -a) |
+| `ssh-wp` | `ssh-wp <host> <dir> <wp-cmd...>` | Run WP-CLI from specific directory |
 
 ## Examples
 
+### Basic Operations
 ```bash
-# List web directory
-ssh-ls anna152 /var/www
+# List web directory with details
+ssh-ls anna152 -la /var/www
 
-# Read nginx config
-ssh-cat anna152 /etc/nginx/nginx.conf
+# Read nginx config with line numbers
+ssh-cat anna152 /etc/nginx/nginx.conf -n
 
 # Tail error log (last 50 lines)
-ssh-tail anna152 /var/log/nginx/error.log 50
+ssh-tail anna152 /var/log/nginx/error.log -50
 
-# Search for error in logs
-ssh-grep anna152 "error" /var/log/nginx/
+# Follow log in real-time
+ssh-tail anna152 /var/log/nginx/error.log -f
 
-# Check nginx status
-ssh-status anna152 nginx
+# Search for error (case insensitive, with line numbers)
+ssh-grep anna152 "error" /var/log/nginx/ -i -n
 
-# Check disk space
-ssh-df anna152
+# Check nginx status without pager
+ssh-status anna152 nginx --no-pager
+
+# Check disk space with filesystem type
+ssh-df anna152 -T
 
 # Find node processes
 ssh-ps anna152 node
 
-# List containers
+# List running containers only
 ssh-docker-ps anna152
+```
+
+### WordPress CLI
+```bash
+# List plugins
+ssh-wp anna152 /var/www/wpmultitool.com plugin list
+
+# Get site URL
+ssh-wp anna152 /var/www/wpmultitool.com option get siteurl
+
+# List users
+ssh-wp anna152 /var/www/wpmultitool.com user list --format=table
+
+# Flush cache
+ssh-wp anna152 /var/www/wpmultitool.com cache flush
+
+# Run database query
+ssh-wp anna152 /var/www/wpmultitool.com db query "SELECT * FROM wp_options LIMIT 5"
+
+# Export database
+ssh-wp anna152 /var/www/wpmultitool.com db export --add-drop-table
 ```
 
 ## Known SSH Hosts
@@ -106,8 +136,15 @@ Template:
 ```bash
 #!/bin/bash
 # SSH <command> wrapper - <description>
-# Usage: ssh-<command> <host> [args]
-ssh "$1" "<command> $2"
+# Usage: ssh-<command> <host> [args...]
+# Examples:
+#   ssh-<command> anna152 arg1 arg2
+
+[[ -z "$1" ]] && { echo "Usage: ssh-<command> <host> [args...]"; exit 1; }
+
+host="$1"
+shift
+ssh "$host" "<command> $*"
 ```
 
 ## Security Model

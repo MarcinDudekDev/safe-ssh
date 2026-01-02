@@ -1,4 +1,14 @@
 #!/bin/bash
 # SSH cat wrapper - read file contents on remote hosts
-# Usage: ssh-cat <host-alias> <file-path>
-ssh "$1" "cat $2"
+# Usage: ssh-cat <host> <file> [cat-args...]
+# Examples:
+#   ssh-cat anna152 /etc/nginx/nginx.conf      # read file
+#   ssh-cat anna152 /etc/nginx/nginx.conf -n   # with line numbers
+#   ssh-cat anna152 /etc/nginx/nginx.conf -A   # show all (including tabs/newlines)
+
+[[ -z "$2" ]] && { echo "Usage: ssh-cat <host> <file> [cat-args...]"; exit 1; }
+
+host="$1"
+file="$2"
+shift 2
+ssh "$host" "cat $* '$file'"
